@@ -5,7 +5,7 @@ export async function getInput (year, day) {
   const __dirname = dirname(fileURLToPath(import.meta.url))
 
   const path = join(__dirname, '..', 'inputs', `${year}-${day}.txt`)
-  if (existsSync(path)) return readFileSync(path, 'utf8')
+  if (existsSync(path)) return readFileSync(path, 'utf8').slice(0, -1)
 
   const { default: axios } = await import('axios')
   let cookie
@@ -29,9 +29,8 @@ export async function getInput (year, day) {
     process.exit()
   }
   console.log('Success')
-  input = input.data.slice(0, -1)
-  writeFileSync(path, input)
-  return input
+  writeFileSync(path, input.data)
+  return input.data.slice(0, -1)
 }
 
 export function log (name, func, input, expected) {
