@@ -1,69 +1,79 @@
 import { log, getInput } from '../helpers/aoc.js'
 
-const input = await getInput(2026, 5)
-const ex1 = '[9] [*9] [/2] [1->9] [oct] [bksp]'
+const input = await getInput(2026, 6)
+const ex1 = `7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3`
 
-function parseInput (input) {
-  return input.slice(1, -1).split('] [')
-}
-
-function compute (val, inst) {
-  if (/^\d$/.test(inst)) return val === 0 ? Number(inst) : Number(`${val}${inst}`)
-  if (/^\*\d$/.test(inst)) return val * Number(inst.slice(1))
-  if (/^\/\d$/.test(inst)) return Math.floor(val / Number(inst.slice(1)))
-  if (/^\d->\d$/.test(inst)) {
-    const [a, b] = inst.split('->')
-    return Number(val.toString().replaceAll(a, b))
+function buildMap (input) {
+  let map = {}
+  for (const line of input.split('\n')) {
+    const [a, b] = line.split('-')
+    for (const c of b.split(',')) {
+      map[a] ??= new Set()
+      map[a].add(c)
+      map[c] ??= new Set()
+      map[c].add(a)
+    }
   }
-  if (inst === 'oct') return Number(val.toString(8))
-  if (inst === 'bksp') return Number(val.toString().slice(0, -1))
+  map = Object.entries(map)
+
+  const biMap = {}
+  const size = Math.sqrt(map.length)
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const xs = x === 0 || x === size - 1
+      const ys = y === 0 || y === size - 1
+      const nt = xs && ys ? 2 : xs || ys ? 3 : 4
+      const ns = []
+      if (x !== 0) ns.push(biMap[`${x - 1},${y}`])
+      if (y !== 0) ns.push(biMap[`${x},${y - 1}`])
+      const i = map.findIndex(([id, set]) => set.size === nt && ns.every(n => set.has(n)))
+      const id = map.splice(i, 1)[0][0]
+      biMap[`${x},${y}`] = id
+      biMap[id] = `${x},${y}`
+    }
+  }
+  return { biMap, size }
 }
 
 function part1 (input) {
-  input = parseInput(input)
-  const seen = new Set(['0,0'])
-  const stack = [[0, 0]]
-  while (stack.length > 0) {
-    const [val, presses] = stack.shift()
-    for (const inst of input) {
-      const res = compute(val, inst)
-      const key = `${res},${presses + 1}`
-      if (!seen.has(key)) {
-        seen.add(key)
-        if (presses < 2) stack.push([res, presses + 1])
-      }
-    }
-  }
-  let total = 0
-  for (const i of seen) {
-    const [val, presses] = i.split(',')
-    if (presses === '3') total += Number(val)
-  }
-  return total
+  const { biMap, size } = buildMap(input)
+  const mid = (size - 1) / 2
+  return biMap[`${mid},${mid}`]
 }
 
-function part2 (input) {
-  input = parseInput(input)
-  const seen = new Set([0])
-  const stack = [0]
-  while (stack.length > 0) {
-    const val = stack.shift()
-    for (const inst of input) {
-      const res = compute(val, inst)
-      if (res.toString().length <= 4 && !seen.has(res)) {
-        seen.add(res)
-        stack.push(res)
-      }
+function part2 (input, seeds, target) {
+  const { biMap } = buildMap(input)
+  const xy = s => s.split(',').map(Number)
+  const transforms = [
+    ([x, y]) => [x, y],
+    ([x, y]) => [x, -y],
+    ([x, y]) => [-x, y],
+    ([x, y]) => [-x, -y],
+    ([x, y]) => [y, x],
+    ([x, y]) => [y, -x],
+    ([x, y]) => [-y, x],
+    ([x, y]) => [-y, -x]
+  ]
+  for (const t of transforms) {
+    const [x, y] = t(xy(biMap[1]))
+    const [dx, dy] = [seeds[0][0] - x, seeds[0][1] - y]
+    if (seeds.every(([tx, ty], i) => {
+      const [x, y] = t(xy(biMap[i + 1]))
+      return x + dx === tx && y + dy === ty
+    })) {
+      const [x, y] = t(xy(biMap[target]))
+      return `${x + dx},${y + dy}`
     }
   }
-  let total = 0
-  for (const val of seen) {
-    total += val
-  }
-  return total
 }
 
-log('Part 1 example', part1, [ex1])
-log('Part 1 input', part1, [input])
-log('Part 2 example', part2, [ex1])
-log('Part 2 input', part2, [input])
+log('Part 1 example', part1, [ex1], '6')
+log('Part 1 input', part1, [input], '1009')
+log('Part 2 example', part2, [ex1, [[11, 20], [10, 22], [12, 20]], '7'], '12,22')
+log('Part 2 input', part2, [input, [[47, 30], [29, 59], [56, 35]], '2026'], '32,40')
