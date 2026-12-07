@@ -35,27 +35,21 @@ function test (seq, sub) {
   return true
 }
 
-function solve (seq) {
-  for (let sub = 1; sub <= seq.length; sub++) {
-    if (test(seq, sub)) return sub
-  }
-}
-
 function part1 (input) {
   let total = 0
-  for (const seq of input.split('\n')) total += solve(seq)
+  for (const seq of input.split('\n')) {
+    for (let sub = 1; sub <= seq.length; sub++) {
+      if (test(seq, sub)) { total += sub; break }
+    }
+  }
   return total
 }
 
 function part2 (input) {
-  return solve(input.replace(/\n/g, ''))
+  return part1(input.replace(/\n/g, ''))
 }
 
 log('Part 1 example', part1, [ex1], 16)
 log('Part 1 input', part1, [input], 7979)
 log('Part 2 example', part2, [ex2], 16)
 log('Part 2 input', part2, [input], 1724)
-
-const bigboy = await getInput(2026, '4-bigboy')
-log('Part 1 bigboy', part1, [bigboy])
-log('Part 2 bigboy', part2, [bigboy])
