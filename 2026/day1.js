@@ -34,9 +34,8 @@ function part1 (input) {
     count[i] ??= 0
     count[i]++
   }
-  const sorted = Object.entries(count)
-  sorted.sort((a, b) => b[1] - a[1])
-  return sorted.slice(0, 3).reduce((a, b) => a * parseInt(b[0]), 1)
+  const sorted = Object.entries(count).sort((a, b) => b[1] - a[1])
+  return sorted.slice(0, 3).reduce((a, [b]) => a * Number(b), 1)
 }
 
 function part2 (input) {
@@ -46,9 +45,8 @@ function part2 (input) {
     count[i] ??= 0
     count[i]++
   }
-  const sorted = Object.entries(count)
-  sorted.sort((a, b) => a[1] - b[1])
-  return sorted.slice(0, 3).reduce((a, b) => a * parseInt(b[0]), 1)
+  const sorted = Object.entries(count).sort((a, b) => a[1] - b[1])
+  return sorted.slice(0, 3).reduce((a, [b]) => a * Number(b), 1)
 }
 
 log('Part 1 example', part1, [ex1], 186276)

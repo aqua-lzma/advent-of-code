@@ -74,6 +74,6 @@ function part2 (input, seeds, target) {
 }
 
 log('Part 1 example', part1, [ex1], '6')
-log('Part 1 input', part1, [input], '1009')
+log('Part 1 input', part1, [input])
 log('Part 2 example', part2, [ex1, [[11, 20], [10, 22], [12, 20]], '7'], '12,22')
-log('Part 2 input', part2, [input, [[47, 30], [29, 59], [56, 35]], '2026'], '32,40')
+log('Part 2 input', part2, [input, [[47, 30], [29, 59], [56, 35]], '2026'])

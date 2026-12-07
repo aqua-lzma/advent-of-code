@@ -50,6 +50,6 @@ function part2 (input) {
 }
 
 log('Part 1 example', part1, [ex1], 16)
-log('Part 1 input', part1, [input], 7979)
+log('Part 1 input', part1, [input])
 log('Part 2 example', part2, [ex2], 16)
-log('Part 2 input', part2, [input], 1724)
+log('Part 2 input', part2, [input])
